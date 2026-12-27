@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slat Dent Measurement</title>
+<style>
+  * {box-sizing:border-box}
+  :root {color-scheme:light;--navy:#0b2c46;--blue:#105d8b;--ink:#142b3a;--line:#9aaebb}
+  body {margin:0;background:#e8eff4;color:var(--ink);font:16px/1.4 system-ui,-apple-system,sans-serif}
+  main {max-width:1060px;margin:24px auto;padding:0 18px}
+  h1 {font-size:clamp(23px,3vw,31px);font-weight:800;letter-spacing:-.025em;color:var(--navy);margin:0 0 16px}
+  .sheet {background:#fff;border:1px solid #a9bfcc;border-radius:10px;padding:20px;box-shadow:0 4px 18px #15334b0d}
+  .diagram {display:block;width:100%;max-width:960px;height:auto;margin:0 auto 18px}
+  .reference-note {margin:-10px 0 14px;text-align:center;color:#41576a;font-size:12px;font-weight:600}
+  .section {border:1px solid #b3c4cf;border-radius:6px;overflow:hidden;margin:0 0 16px}
+  .section:last-child {margin-bottom:0}
+  h2 {background:var(--navy);color:#fff;font-size:17px;line-height:1.25;margin:0;padding:12px 14px;font-weight:750;letter-spacing:.01em}
+  #selected-unit {color:#bce9ff}
+  .grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;padding:6px 14px}
+  .entry {display:grid;grid-template-columns:minmax(112px,42%) minmax(0,1fr);align-items:center;gap:12px;min-width:0;padding:10px 0;border-bottom:1px solid #d9e4eb}
+  .entry:nth-last-child(-n+2) {border-bottom:0}
+  .label {font-size:15px;font-weight:750;line-height:1.25;color:#0c2d44}
+  .measurements .label {font-size:18px}
+  sub {font-size:.7em}
+  input,select {font:650 17px/1.2 system-ui,-apple-system,sans-serif;color:#0b2438;border:1.5px solid #7895a9;background:#f9fcfe;border-radius:5px;padding:10px 11px;min-height:48px;min-width:0;width:100%;box-shadow:inset 0 1px 2px #15334b07}
+  select {background-color:#f2f8fc}
+  input:focus,select:focus {outline:3px solid #79cef2;outline-offset:1px;border-color:#095e8e;background:#fff}
+  .print-value {display:none}
+  footer {display:flex;justify-content:flex-end;margin-top:16px}
+  button {min-height:52px;padding:13px 25px;background:#075781;border:0;border-radius:6px;color:#fff;font:750 17px/1.2 system-ui,sans-serif;cursor:pointer}
+  button:hover {background:#073f60}
+  button:focus-visible {outline:3px solid #8cc5eb;outline-offset:3px}
+  @media screen and (max-width:740px) {
+    main {padding:0 10px;margin:14px auto}
+    h1 {margin:0 0 12px}
+    .sheet {padding:10px;border-radius:6px}
+    .diagram {margin-bottom:14px}
+    .section {margin-bottom:12px}
+    h2 {font-size:16px;padding:10px 12px}
+    .grid {grid-template-columns:minmax(0,1fr);gap:0;padding:2px 12px}
+    .entry {grid-template-columns:minmax(102px,43%) minmax(0,1fr);gap:8px;padding:10px 0}
+    .entry:nth-last-child(2) {border-bottom:1px solid #d9e4eb}
+    .label {font-size:15px}
+    .measurements .label {font-size:18px}
+    footer {margin-top:12px}
+    button {width:100%}
+  }
+  @media screen and (max-width:360px) {
+    .entry {grid-template-columns:minmax(0,1fr);gap:5px}
+    input,select {min-height:48px}
+  }
+  @page {size:A4 landscape;margin:8mm}
+  @media print {
+    * {-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    body,main {margin:0;padding:0;max-width:none;background:white;color:#111}
+    h1 {font-size:15pt;margin:0 0 1mm}
+    .sheet {border:0;border-radius:0;box-shadow:none;padding:0;break-inside:avoid}
+    .diagram {width:198mm;max-width:100%;margin:0 auto 1mm}
+    .reference-note {margin:0 0 1.5mm;font-size:7.5pt;color:#253f52}
+    .section {border:.6pt solid #8297a5;border-radius:1mm;overflow:hidden;padding:0;margin:0 0 1.5mm;break-inside:avoid}
+    h2 {background:#123953;color:#fff;font-size:10pt;font-weight:750;padding:1mm 2mm;margin:0;border-bottom:.5pt solid #6e8798}
+    #selected-unit {color:#fff}
+    .grid {gap:1.5mm;grid-template-columns:repeat(2,minmax(0,1fr));padding:1.4mm 2mm}
+    .section:nth-of-type(2) .grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+    .measurements {grid-template-columns:repeat(4,minmax(0,1fr))}
+    .entry {display:flex;flex-direction:row;align-items:stretch;gap:0;padding:0;border:.7pt solid #728c9e!important;border-radius:.8mm;min-height:7mm;overflow:hidden}
+    .entry .label {display:flex;align-items:center;flex:0 0 42%;min-width:0;padding:1mm 1.6mm;background:#e3edf4;border-right:.7pt solid #728c9e;font-size:9pt;font-weight:750;color:#112c40;line-height:1.15}
+    .measurements .entry .label {flex:0 0 21mm;justify-content:center;color:#922020;font-size:10pt;font-weight:800}
+    .print-value {display:flex;align-items:center;flex:1;min-width:0;min-height:6mm;padding:1mm 1.6mm;font-size:10pt;font-weight:750;line-height:1.15;overflow-wrap:anywhere;white-space:pre-wrap}
+    .measurements .print-value {color:#922020}
+    input,select,footer,.value-group,.unit-suffix {display:none!important}
+    .diagram .dim-line {stroke:#A32222!important;stroke-width:3!important}
+    .diagram .dim-head {fill:#A32222!important}
+    .diagram .dim-label:not([data-field^="rib_"]) {fill:#A32222!important;text-decoration:none!important;font-weight:800}
+    .diagram .dim-label[data-field^="rib_"] {fill:#102e46!important;text-decoration:none!important}
+  }
+
+  @media screen {
+    .grid {row-gap:12px;padding:14px}
+    .entry {display:flex;flex-direction:row;align-items:stretch;gap:0;padding:0;border:1.5px solid #6d8da1!important;border-radius:6px;min-height:50px;background:#f9fcfe;overflow:hidden}
+    .entry .label {display:flex;align-items:center;flex:0 0 43%;padding:10px 11px;background:#123953;color:#fff;font-size:15px;font-weight:800;line-height:1.2}
+    .entry input,.entry select {flex:1;width:100%;min-width:0;min-height:48px;border:0;border-radius:0;box-shadow:none;background:#f9fcfe;padding:11px;font-weight:700}
+    .entry:focus-within {outline:3px solid #ff9e47;outline-offset:1px;border-color:#a54b05!important}
+    .entry:focus-within .label {background:#9a4100}
+    .entry input:focus,.entry select:focus {outline:0}
+    .measurements .entry .label {flex-basis:78px;justify-content:center;font-size:18px}
+    .value-group {display:flex;flex:1;min-width:0;align-items:stretch}
+    .unit-suffix {display:flex;align-items:center;justify-content:center;flex:0 0 54px;background:#dfeaf2;border-left:1px solid #89a7bc;color:#123953;font-size:15px;font-weight:800}
+    .diagram [data-field] {cursor:pointer}
+    .diagram .dim-label:hover,.diagram .dim-label:focus-visible,.diagram .dim-label.active {fill:#ae4b00;text-decoration:underline}
+    .diagram .dim-line.active {stroke:#cf5900;stroke-width:4}
+    .diagram .dim-head.active {fill:#cf5900}
+  }
+  @media screen and (max-width:740px) {
+    .grid {grid-template-columns:minmax(0,1fr);padding:10px;gap:9px}
+    .entry .label {font-size:14px;padding:8px}
+    .entry input,.entry select {font-size:16px;padding:10px}
+    .measurements .entry .label {flex-basis:72px}
+    .unit-suffix {flex-basis:46px}
+  }
+
+</style>
+</head>
+<body>
+<main>
+<h1>Slat dent measurement</h1>
+<form id="measurement-form" onsubmit="return false">
+  <div class="sheet">
+    <svg class="diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 650" role="img" aria-labelledby="diagram-title diagram-desc">
+  <title id="diagram-title">Slat dent measurement reference schematic</title>
+  <desc id="diagram-desc">Redrawn Figure 3: slat panel bordered by the inboard and outboard ribs, upper and lower girder fastener rows, dent, adjacent damage and seven dimension arrows.</desc>
+  <defs>
+    <marker id="dim-arrow" viewBox="0 0 10 8" refX="8" refY="4" markerWidth="6" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 4 L0 8 Z" fill="#172f40"/></marker>
+    <g id="fastener" stroke="#172f40" stroke-width="2.3" stroke-linecap="round"><path d="M-9 0 H9 M0 -9 V9"/></g>
+  </defs>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#102e46">
+    <rect width="1200" height="650" fill="#fff"/>
+    <text x="25" y="30" font-size="25" font-weight="700">Figure 3 — Reference schematic</text>
+    <text x="1172" y="30" text-anchor="end" font-size="17" font-weight="700" id="svg-unit">Dimensions: mm</text>
+    <path d="M110 55 H465 Q475 84 486 55 Q496 23 508 55 H1065 V248 Q1034 261 1065 272 Q1097 284 1065 298 V600 H110 V298 Q141 284 110 272 Q79 261 110 248 Z" fill="#fff" stroke="#536b7c" stroke-width="2.5"/>
+    <g fill="none" stroke="#536b7c" stroke-width="2" stroke-dasharray="7 6">
+      <path d="M110 121 H1065 M110 153 H1065 M110 536 H1065 M110 568 H1065"/>
+      <path d="M151 153 V536 M190 153 V536 M987 153 V536 M1025 153 V536"/>
+    </g>
+    <g><use href="#fastener" x="170" y="137"/>
+      <use href="#fastener" x="170" y="552"/>
+      <use href="#fastener" x="246" y="137"/>
+      <use href="#fastener" x="246" y="552"/>
+      <use href="#fastener" x="322" y="137"/>
+      <use href="#fastener" x="322" y="552"/>
+      <use href="#fastener" x="398" y="137"/>
+      <use href="#fastener" x="398" y="552"/>
+      <use href="#fastener" x="474" y="137"/>
+      <use href="#fastener" x="474" y="552"/>
+      <use href="#fastener" x="550" y="137"/>
+      <use href="#fastener" x="550" y="552"/>
+      <use href="#fastener" x="626" y="137"/>
+      <use href="#fastener" x="626" y="552"/>
+      <use href="#fastener" x="702" y="137"/>
+      <use href="#fastener" x="702" y="552"/>
+      <use href="#fastener" x="778" y="137"/>
+      <use href="#fastener" x="778" y="552"/>
+      <use href="#fastener" x="854" y="137"/>
+      <use href="#fastener" x="854" y="552"/>
+      <use href="#fastener" x="930" y="137"/>
+      <use href="#fastener" x="930" y="552"/>
+      <use href="#fastener" x="1006" y="137"/>
+      <use href="#fastener" x="1006" y="552"/>
+      <use href="#fastener" x="170" y="201"/>
+      <use href="#fastener" x="1006" y="201"/>
+      <use href="#fastener" x="170" y="264"/>
+      <use href="#fastener" x="1006" y="264"/>
+      <use href="#fastener" x="170" y="327"/>
+      <use href="#fastener" x="1006" y="327"/>
+      <use href="#fastener" x="170" y="390"/>
+      <use href="#fastener" x="1006" y="390"/>
+      <use href="#fastener" x="170" y="453"/>
+      <use href="#fastener" x="1006" y="453"/>
+      <use href="#fastener" x="170" y="516"/>
+      <use href="#fastener" x="1006" y="516"/></g>
+    <g stroke="#536b7c" stroke-width="2" fill="none"><path d="M170 117 V82 H199"/><path d="M1006 117 V82 H1035"/></g>
+    <g fill="#102e46" font-weight="700" font-size="18">
+      <text id="svg-rib-inboard" data-field="rib_inboard" class="dim-label" tabindex="0" role="button" aria-label="Edit rib inboard" x="170" y="72" text-anchor="middle">Inboard rib</text>
+      <text id="svg-rib-outboard" data-field="rib_outboard" class="dim-label" tabindex="0" role="button" aria-label="Edit rib outboard" x="1006" y="72" text-anchor="middle">Outboard rib</text>
+      <text x="964" y="110" text-anchor="end" font-size="18">Bulb Stringer / Upper Girder fastener row</text>
+      <text x="1054" y="588" text-anchor="end" font-size="17">Lower Girder fastener row</text>
+      <text x="1065" y="625" text-anchor="end" font-size="18">Slat lower edge</text>
+    </g>
+    <g stroke="#8496a2" stroke-width="1.5" stroke-dasharray="3 4" fill="none">
+      <path d="M315 207 V392 M505 356 V392 M278 228 H410 M278 356 H410"/>
+    </g>
+    <ellipse cx="410" cy="292" rx="95" ry="64" fill="#D0EDF8" stroke="#173448" stroke-width="3"/>
+    <text x="410" y="284" font-size="24" font-weight="700" fill="#052c40" text-anchor="middle">Dent</text>
+    <text id="svg-depth" data-field="depth" class="dim-label" tabindex="0" role="button" aria-label="Edit depth" x="410" y="311" font-size="17" font-weight="700" text-anchor="middle" fill="#A32222">Depth</text>
+    <ellipse cx="755" cy="368" rx="55" ry="34" fill="#e0e5e9" stroke="#173448" stroke-width="2.5"/>
+    <text x="755" y="363" text-anchor="middle" font-size="16" font-weight="700"><tspan x="755">Other</tspan><tspan x="755" dy="19">damage</tspan></text>
+    <g stroke="#172f40" stroke-width="2.4" fill="none">
+      <path data-field="Xi" class="dim-line" stroke="#A32222" stroke-width="3" d="M170 207 H315"/>
+      <path data-field="Y" class="dim-line" stroke="#A32222" stroke-width="3" d="M410 137 V228"/>
+      <path data-field="W" class="dim-line" stroke="#A32222" stroke-width="3" d="M282 228 V356"/>
+      <path data-field="L" class="dim-line" stroke="#A32222" stroke-width="3" d="M315 381 H505"/>
+      <path data-field="Z" class="dim-line" stroke="#A32222" stroke-width="3" d="M282 356 V600"/>
+      <path data-field="Xo" class="dim-line" stroke="#A32222" stroke-width="3" d="M505 292 H1006"/>
+      <path data-field="C" class="dim-line" stroke="#A32222" stroke-width="3" d="M501 311 L702 366"/>
+    </g>
+    <g fill="#172f40" stroke="none"><polygon data-field="Xi" class="dim-head" fill="#A32222" points="170,207 181.00,211.50 181.00,202.50"/><polygon data-field="Xi" class="dim-head" fill="#A32222" points="315,207 304.00,202.50 304.00,211.50"/>
+      <polygon data-field="Y" class="dim-head" fill="#A32222" points="410,137 405.50,148.00 414.50,148.00"/><polygon data-field="Y" class="dim-head" fill="#A32222" points="410,228 414.50,217.00 405.50,217.00"/>
+      <polygon data-field="W" class="dim-head" fill="#A32222" points="282,228 277.50,239.00 286.50,239.00"/><polygon data-field="W" class="dim-head" fill="#A32222" points="282,356 286.50,345.00 277.50,345.00"/>
+      <polygon data-field="L" class="dim-head" fill="#A32222" points="315,381 326.00,385.50 326.00,376.50"/><polygon data-field="L" class="dim-head" fill="#A32222" points="505,381 494.00,376.50 494.00,385.50"/>
+      <polygon data-field="Z" class="dim-head" fill="#A32222" points="282,356 277.50,367.00 286.50,367.00"/><polygon data-field="Z" class="dim-head" fill="#A32222" points="282,600 286.50,589.00 277.50,589.00"/>
+      <polygon data-field="Xo" class="dim-head" fill="#A32222" points="505,292 516.00,296.50 516.00,287.50"/><polygon data-field="Xo" class="dim-head" fill="#A32222" points="1006,292 995.00,287.50 995.00,296.50"/>
+      <polygon data-field="C" class="dim-head" fill="#A32222" points="501,311 510.42,318.24 512.80,309.56"/><polygon data-field="C" class="dim-head" fill="#A32222" points="702,366 692.58,358.76 690.20,367.44"/></g>
+    <g fill="#0b2c46" font-size="20" font-weight="700">
+      <text x="242" y="195" text-anchor="middle" id="svg-Xi" data-field="Xi" class="dim-label" tabindex="0" role="button" aria-label="Edit Xi" fill="#A32222" font-weight="800">Xᵢ</text>
+      <text x="424" y="183" id="svg-Y" data-field="Y" class="dim-label" tabindex="0" role="button" aria-label="Edit Y" fill="#A32222" font-weight="800">Y</text>
+      <text x="270" y="282" text-anchor="end" id="svg-W" data-field="W" class="dim-label" tabindex="0" role="button" aria-label="Edit W" fill="#A32222" font-weight="800">W</text>
+      <text x="270" y="307" text-anchor="end" id="svg-W-value" data-field="W" class="dim-label" font-size="16" fill="#A32222" font-weight="800"></text>
+      <text x="410" y="406" text-anchor="middle" id="svg-L" data-field="L" class="dim-label" tabindex="0" role="button" aria-label="Edit L" fill="#A32222" font-weight="800">L</text>
+      <text x="294" y="468" id="svg-Z" data-field="Z" class="dim-label" tabindex="0" role="button" aria-label="Edit Z" fill="#A32222" font-weight="800">Z</text>
+      <text x="755" y="279" text-anchor="middle" id="svg-Xo" data-field="Xo" class="dim-label" tabindex="0" role="button" aria-label="Edit Xo" fill="#A32222" font-weight="800">Xₒ</text>
+      <text x="603" y="326" text-anchor="middle" id="svg-C" data-field="C" class="dim-label" tabindex="0" role="button" aria-label="Edit C" fill="#A32222" font-weight="800">C</text>
+    </g>
+    <g fill="none" stroke="#172f40" stroke-width="2.3">
+      <path d="M787 485 V438"/><path d="M787 485 H849"/>
+    </g>
+    <g fill="#172f40" stroke="none"><polygon points="787,438 782.50,449.00 791.50,449.00"/><polygon points="849,485 838.00,480.50 838.00,489.50"/></g>
+    <g font-size="17" font-weight="700"><text x="787" y="424" text-anchor="middle">up</text><text x="861" y="489">outboard</text></g>
+  </g>
+</svg>
+    <p class="reference-note">Redrawn from the supplied Figure 3; schematic only, not to scale. Refer to approved maintenance data.</p>
+    <section class="section" aria-labelledby="details-title">
+      <h2 id="details-title">Slat identification</h2>
+      <div class="grid"><label class="entry"><span class="label">Wing</span><select name="wing" id="wing" aria-label="Wing"><option value="">Select wing</option><option value="LH">LH</option><option value="RH">RH</option></select><span class="print-value"></span></label><label class="entry"><span class="label">Slat Number</span><input type="text" id="slat_number" name="slat_number" aria-label="Slat Number" autocomplete="off" maxlength="50"><span class="print-value"></span></label><label class="entry"><span class="label">Slat Part Number</span><input type="text" id="slat_part_number" name="slat_part_number" aria-label="Slat Part Number" autocomplete="off" maxlength="50"><span class="print-value"></span></label><label class="entry"><span class="label">Slat Serial Number</span><input type="text" id="slat_serial_number" name="slat_serial_number" aria-label="Slat Serial Number" autocomplete="off" maxlength="50"><span class="print-value"></span></label></div>
+    </section>
+    <section class="section" aria-labelledby="location-title">
+      <h2 id="location-title">Ribs and measurement units</h2>
+      <div class="grid">
+        <label class="entry"><span class="label">Inboard Rib</span><input type="text" id="rib_inboard" name="rib_inboard" aria-label="Inboard Rib" autocomplete="off" maxlength="50"><span class="print-value"></span></label><label class="entry"><span class="label">Outboard Rib</span><input type="text" id="rib_outboard" name="rib_outboard" aria-label="Outboard Rib" autocomplete="off" maxlength="50"><span class="print-value"></span></label>
+        <label class="entry"><span class="label">Dimension Unit</span><select name="unit" id="unit"><option value="mm">mm</option><option value="inch">inch</option></select><span class="print-value"></span></label>
+      </div>
+    </section>
+    <section class="section" aria-labelledby="measure-title">
+      <h2 id="measure-title">Dent measurements (<span id="selected-unit">mm</span>)</h2>
+      <div class="grid measurements"><label class="entry"><span class="label">X<sub>i</sub></span><span class="value-group"><input type="text" id="Xi" name="Xi" aria-label="Xi" autocomplete="off" inputmode="decimal" maxlength="20"><span class="unit-suffix">mm</span></span><span class="print-value"></span></label><label class="entry"><span class="label">X<sub>o</sub></span><span class="value-group"><input type="text" id="Xo" name="Xo" aria-label="Xo" autocomplete="off" inputmode="decimal" maxlength="20"><span class="unit-suffix">mm</span></span><span class="print-value"></span></label><label class="entry"><span class="label">Y</span><span class="value-group"><input type="text" id="Y" name="Y" aria-label="Y" autocomplete="off" inputmode="decimal" maxlength="20"><span class="unit-suffix">mm</span></span><span class="print-value"></span></label><label class="entry"><span class="label">Z</span><span class="value-group"><input type="text" id="Z" name="Z" aria-label="Z" autocomplete="off" inputmode="decimal" maxlength="20"><span class="unit-suffix">mm</span></span><span class="print-value"></span></label><label class="entry"><span class="label">W</span><span class="value-group"><input type="text" id="W" name="W" aria-label="W" autocomplete="off" inputmode="decimal" maxlength="20"><span class="unit-suffix">mm</span></span><span class="print-value"></span></label><label class="entry"><span class="label">L</span><span class="value-group"><input type="text" id="L" name="L" aria-label="L" autocomplete="off" inputmode="decimal" maxlength="20"><span class="unit-suffix">mm</span></span><span class="print-value"></span></label><label class="entry"><span class="label">C</span><span class="value-group"><input type="text" id="C" name="C" aria-label="C" autocomplete="off" inputmode="decimal" maxlength="20"><span class="unit-suffix">mm</span></span><span class="print-value"></span></label><label class="entry"><span class="label">Depth</span><span class="value-group"><input type="text" id="depth" name="depth" aria-label="Dent depth" autocomplete="off" inputmode="decimal" maxlength="20"><span class="unit-suffix">mm</span></span><span class="print-value"></span></label></div>
+    </section>
+  </div>
+  <footer><button type="button" id="print">Print / Save as PDF</button></footer>
+</form>
+</main>
+<script>
+const unit = document.getElementById('unit');
+const headingUnit = document.getElementById('selected-unit');
+const form = document.getElementById('measurement-form');
+const diagram = document.querySelector('.diagram');
+const symbols = {Xi:'Xᵢ',Xo:'Xₒ',Y:'Y',Z:'Z',W:'W',L:'L',C:'C',depth:'Depth'};
+let acceptedUnit = unit.value;
+function shortUnit() { return acceptedUnit === 'inch' ? 'in' : 'mm'; }
+function formatMeasurement(value) {
+  const v = value.trim();
+  return v && /^(?:\d+(?:[.,]\d*)?|[.,]\d+|(?:\d+\s+)?\d+\/\d+)$/.test(v) ? v + ' ' + shortUnit() : v;
+}
+function setLabel(id,text,maxWidth) {
+  const node = document.getElementById(id);
+  node.textContent = text;
+  node.removeAttribute('textLength');
+  node.removeAttribute('lengthAdjust');
+  if (node.getComputedTextLength() > maxWidth) {
+    node.setAttribute('textLength',String(maxWidth));
+    node.setAttribute('lengthAdjust','spacingAndGlyphs');
+  }
+}
+function updateDiagram() {
+  headingUnit.textContent = acceptedUnit;
+  document.getElementById('svg-unit').textContent = 'Dimensions: ' + shortUnit();
+  for (const e of document.querySelectorAll('.unit-suffix')) e.textContent = shortUnit();
+  const widths = {Xi:136,Xo:420,Y:150,Z:160,L:180,C:145,depth:168};
+  for (const [id,symbol] of Object.entries(symbols)) {
+    const value = formatMeasurement(document.getElementById(id).value);
+    if (id === 'W') {
+      setLabel('svg-W','W',76);
+      setLabel('svg-W-value',value,76);
+    } else {
+      setLabel('svg-'+id,value ? symbol + ' = ' + value : symbol,widths[id]);
+    }
+  }
+  for (const side of ['inboard','outboard']) {
+    const value = document.getElementById('rib_'+side).value.trim();
+    const prefix = side[0].toUpperCase()+side.slice(1)+' rib';
+    setLabel('svg-rib-'+side,value ? prefix + ': ' + value : prefix,270);
+  }
+}
+function highlight(field) {
+  for (const el of diagram.querySelectorAll('[data-field]')) el.classList.toggle('active',el.dataset.field===field);
+}
+function focusField(field) {
+  const input = document.getElementById(field);
+  if (input) input.focus();
+}
+form.addEventListener('input',e=>{if(e.target!==unit) updateDiagram();});
+form.addEventListener('change',e=>{
+  if(e.target===unit && unit.value!==acceptedUnit) {
+    const filled = Object.keys(symbols).some(id=>document.getElementById(id).value.trim()!=='');
+    if(!filled || window.confirm('Change measurement units from '+acceptedUnit+' to '+unit.value+'? Entered numbers will NOT be converted. Confirm only if the existing numbers are correct in the new unit.')) {
+      acceptedUnit=unit.value;
+    } else {
+      unit.value=acceptedUnit;
+    }
+  }
+  updateDiagram();
+});
+form.addEventListener('focusin',e=>{highlight(e.target.dataset && e.target.dataset.field ? e.target.dataset.field : e.target.id);});
+form.addEventListener('focusout',e=>{if(!e.relatedTarget || !form.contains(e.relatedTarget)) highlight('');});
+diagram.addEventListener('click',e=>{const target=e.target.closest('[data-field]');if(target) focusField(target.dataset.field);});
+diagram.addEventListener('keydown',e=>{const target=e.target.closest('[data-field]');if(target && (e.key==='Enter'||e.key===' ')){e.preventDefault();focusField(target.dataset.field);}});
+updateDiagram();
+function preparePrint() {
+  updateDiagram();
+  for (const entry of document.querySelectorAll('.entry')) {
+    const field=entry.querySelector('input, select');
+    entry.querySelector('.print-value').textContent=Object.hasOwn(symbols,field.id)?formatMeasurement(field.value):field.value;
+  }
+}
+document.getElementById('print').addEventListener('click',()=>{preparePrint();window.print();});
+window.addEventListener('beforeprint',preparePrint);
+</script>
+</body>
+</html>
